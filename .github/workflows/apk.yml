@@ -1,0 +1,28 @@
+name: DanDev APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opentmusic
+    steps:
+      - uses: actions/checkout@v6
+      - name: Extrair o projeto
+        working-directory: .
+        run: unzip -q dandev-music.zip
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: microsoft
+      - run: |
+          printf '\nisFullBuild=true\n' >> gradle.properties
+          touch local.properties
+          chmod +x gradlew
+      - run: ./gradlew exportLibraryDefinitions
+      - run: ./gradlew androidApp:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dandev-music-apk
+          path: opentmusic/androidApp/build/outputs/apk/release/*.apk
