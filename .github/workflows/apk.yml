@@ -1,21 +1,25 @@
 name: DanDev APK
 on:
   workflow_dispatch:
+  push:
+    branches: [main, master]
 jobs:
   apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: opentmusic
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
-      - name: Extrair o projeto
-        working-directory: .
-        run: unzip -q dandev-music.zip
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           java-version: 21
-          distribution: microsoft
+          distribution: temurin
+          cache: gradle
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dandev-debug-keystore
       - run: |
           printf '\nisFullBuild=true\n' >> gradle.properties
           touch local.properties
@@ -25,4 +29,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dandev-music-apk
-          path: opentmusic/androidApp/build/outputs/apk/release/*.apk
+          path: androidApp/build/outputs/apk/release/*.apk
+          if-no-files-found: error
